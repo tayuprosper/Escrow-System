@@ -1,0 +1,10 @@
+{
+  "contracts/Escow.sol": {
+    "__sources__": {
+      "contracts/Escow.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract Escrow {\n    address public client;\n    address public freelancer;\n    uint    public amount;\n\n    enum state { AWAITING_PAYMENT, AWAITING_WORK, COMPLETE, REFUNDED }\n\n    state public currentState;\n\n    constructor(address _freelancer){\n        client = msg.sender;\n        freelancer = _freelancer;\n        currentState = state.AWAITING_PAYMENT;\n    }\n\n    function deposit() public payable {\n        require(msg.sender == client, \"Only client can deposit\");\n        require(currentState == state.AWAITING_PAYMENT, \"Already deposited\");\n\n        amount = msg.value;\n        currentState = state.AWAITING_WORK;\n    }\n\n\n    function approveWork() public {\n        require(msg.sender == client, \"only client can approve\");\n        require(currentState == state.AWAITING_WORK, \"Nothing to approve\");\n        \n        currentState = state.COMPLETE;\n        (bool success, ) = payable(freelancer).call{ value: amount}(\"\");\n        require(success, \"Transaction Failed\");\n    }\n\n    function refund() public {\n        require(msg.sender == client, \"Only client can refund\");\n        require(currentState == state.AWAITING_WORK, \"Cannot refund now\");\n        currentState = state.REFUNDED;\n        (bool success, ) = payable(client).call{value: amount}(\"\");\n        require(success, \"Refund to client failed\");\n    }\n}",
+        "file": "contracts/Escow.sol"
+      }
+    }
+  }
+}
